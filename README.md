@@ -2,21 +2,43 @@
 
 # Real Estate Reels
 
-An editing skill for AI agents working with property videos. Give the agent a talking-head clip, a plot tour or both. It selects a presenter or listing edit, times camera moves to the speech, and adds pink and white captions. It uses [EditX](https://github.com/kefamgaya/EditX) to find recorded background music and sound effects.
+A standalone skill for editing vertical property videos. Give it a presenter clip or a land tour. It identifies useful site footage, times camera moves and pink-and-white captions to the speech, and mixes recorded music and sound effects.
 
-[Install](#install-both-skills) · [Try a reel](#try-a-reel) · [Audio](#how-the-audio-works) · [Troubleshooting](#troubleshooting) · [Skill instructions](SKILL.md)
+**[Download the ChatGPT skill ZIP](https://github.com/kefamgaya/real-estate-reels/releases/latest/download/real-estate-reels.zip)** · [Skill instructions](SKILL.md) · [Audio guide](references/audio.md) · [Local installation](#install-on-a-computer)
 
-## Give this to your AI agent
+## Install in ChatGPT
 
-Copy the following message into an agent with Git access and a terminal.
+1. Download **real-estate-reels.zip** from the link above. Keep it zipped.
+2. If skill uploads are enabled in your workspace, go to **Plugins → Skills → Add → Upload from your computer**. Choose the ZIP and follow the review prompts.
+3. Start a chat, attach your footage if your workspace supports it, and ask for the edit below.
 
-> Install real-estate-reels from https://github.com/kefamgaya/real-estate-reels. Read the README and inspect install.py first. Use my agent’s skills directory. Preserve existing installations. Use a Python 3.10+ virtual environment for requirements.txt and check FFmpeg and ffprobe. If I have access to https://github.com/kefamgaya/EditX, install both skills and run the installed check.py with --require-editx --smoke. Otherwise use --only-reels and run check.py --smoke. Report the install paths and test result. Use recorded audio only. Keep client media local.
+> Use Real Estate Reels to edit my attached clip. Keep the original language. Time the zooms to my gestures, use pink and white captions and add recorded music and effects from the skill. Check the voice in both ears.
 
-**Real Estate Reels is public.** [EditX](https://github.com/kefamgaya/EditX) is a separate, private companion. The public skill includes fonts, camera moves, captions, motion graphics and audio mixing with your own recordings. An agent without a skill registry can use a local checkout by reading [SKILL.md](SKILL.md) and following the linked guides.
+The upload contains the instructions, fonts, recordings and helper scripts. It needs no second skill, GitHub login, Drive connection or audio-generation service. You do not need to run the desktop installer inside ChatGPT.
 
-## Public quick start
+Workspace administrators can control access to uploads. See [OpenAI’s ChatGPT Skills guide](https://help.openai.com/en/articles/20001066-skills-in-chatgpt). Producing a finished MP4 requires an environment that can read the footage and run a video editor. If your session cannot render media, the skill can still prepare a timed edit plan and captions. Installing a skill does not add an execution environment.
 
-For Codex on macOS or Linux, run these commands with Python 3.10+, Git and FFmpeg installed. No GitHub sign-in is required.
+## What comes with the skill
+
+| Included | How it works |
+| --- | --- |
+| Presenter and listing workflows | Keep the explanation on camera, or match the specific plot, access road and terms to the actual site footage. |
+| Camera and type | Animate continuous pushes and pullbacks. Use Montserrat Bold and ExtraBold with pink Instrument Serif Italic accents. |
+| Two instrumental passages | Recorded Bach piano performances by Kimiko Ishizaka. Choose measured arpeggios or a brighter rhythm. [Music sources](assets/audio/music/SOURCES.md) |
+| Five recorded effects | Mechanical key tap, switch click, camera shutter, page turn and stick swish. [Recording sources](assets/audio/foley/SOURCES.md) |
+| Audio controls | Spot cues, lower music around amounts, center a one-sided mic and check the exported channels. A silent land tour can use recorded music and effects with no narration. |
+
+Both piano excerpts and all five effects come from sources marked CC0. No synthesized audio is used. Your own approved recordings can take priority. If an optional library is unavailable, the skill can supply music and effects independently for each missing layer. The complete workflow is in [the sound guide](references/audio.md).
+
+## Install on a computer
+
+For an agent that can run shell commands, paste this prompt.
+
+> Install the standalone real-estate-reels skill from https://github.com/kefamgaya/real-estate-reels. Read README.md and inspect install.py. Use my agent’s skills directory and preserve existing installations. Prepare the Python dependencies in a virtual environment, check FFmpeg and run the installed check.py --smoke. Report the install path, render result, music count and effects count. Do not install any companion skills.
+
+The helpers use Python 3.10+, NumPy, Pillow, OpenCV, FFmpeg and ffprobe. Use an FFmpeg build with libx264, AAC, libass and ebur128. Clone or extract the repository once. The installer copies local files and never fetches a companion. For a fully offline install, have the runtime dependencies available in advance.
+
+### macOS or Linux
 
 ```sh
 git clone https://github.com/kefamgaya/real-estate-reels.git
@@ -24,30 +46,9 @@ cd real-estate-reels
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-python install.py --only-reels
-python "${CODEX_HOME:-$HOME/.codex}/skills/real-estate-reels/check.py" --smoke
-```
-
-For Windows or a custom skills directory, use the corresponding commands below with `--only-reels` on the install command and `--smoke` alone on the check. Reload your agent after installation.
-
-## Install both skills
-
-This option requires read access to the private EditX repository or an existing local copy. Keep credentials in your Git credential manager. You need Git, Python 3.10 or later and FFmpeg with `ffprobe`, `libx264`, AAC and the `ass` subtitle filter. The Python dependencies are NumPy, OpenCV and Pillow. The fonts are included.
-
-### Codex on macOS or Linux
-
-Run these commands in a working folder outside your skills directory.
-
-```sh
-git clone https://github.com/kefamgaya/real-estate-reels.git
-cd real-estate-reels
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-
 skills="${CODEX_HOME:-$HOME/.codex}/skills"
 python install.py --dest "$skills"
-python "$skills/real-estate-reels/check.py" --require-editx --smoke
+python "$skills/real-estate-reels/check.py" --smoke
 ```
 
 ### Windows PowerShell
@@ -61,41 +62,12 @@ $python = ".\.venv\Scripts\python.exe"
 $base = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME ".codex" }
 $skills = Join-Path $base "skills"
 & $python install.py --dest $skills
-& $python (Join-Path $skills "real-estate-reels/check.py") --require-editx --smoke
+& $python (Join-Path $skills "real-estate-reels/check.py") --smoke
 ```
 
-Keep the virtual environment. Run the editing scripts with its Python interpreter. Reload the agent or begin a fresh session to discover the two skills.
+For another host, change `--dest` to the parent of its skills folders. Keep the virtual environment and use its interpreter for the helpers. Reload the agent after installation. An agent with no registry can read [SKILL.md](SKILL.md) directly from a local checkout.
 
-### Other agents and offline installs
-
-Use the same Python environment. Set `--dest` to the **parent folder** where your agent looks for skills. The installer creates two sibling folders, each with a `SKILL.md` entry point.
-
-```text
-<skills directory>/
-├── real-estate-reels/
-│   ├── SKILL.md
-│   ├── check.py
-│   ├── assets/
-│   ├── references/
-│   └── scripts/
-└── editx/
-    ├── SKILL.md
-    ├── assets/
-    └── references/
-```
-
-| Situation | Command from the repository root |
-| --- | --- |
-| Custom skills directory | `python install.py --dest /path/to/skills` |
-| EditX already downloaded | `python install.py --dest /path/to/skills --editx-source /path/to/EditX` |
-| Only the reel skill | `python install.py --dest /path/to/skills --only-reels` |
-| Test a standalone install | `python /path/to/skills/real-estate-reels/check.py --smoke` |
-
-The [installer](install.py) uses the local reel files and a [tested revision of EditX](https://github.com/kefamgaya/EditX/tree/1b22b8f9bc2e06ee3ba4de3c04378552e0f3df91). It skips an existing skill with the expected name and stops on a conflicting folder. For an offline setup, obtain both checkouts and the Python dependencies in advance. You can also point `EDITX_SKILL` to an existing EditX folder.
-
-### Verify the installation
-
-The [offline check](check.py) loads the fonts and dependencies, checks the FFmpeg codecs, and reports the EditX path and eligible cuts. With the tested revision it finds **two music excerpts and five effects cuts**. The `--smoke` option renders 12 silent test frames and measures zoom movement and both caption colors. It needs no client video. The `--require-editx` option makes a missing library fail the check.
+The [offline check](check.py) loads the fonts, validates recording fingerprints and checks the codecs. The smoke test renders a temporary 12-frame pattern, measures zoom movement and caption colors, mixes a recorded piano excerpt and a physical click, then checks the AAC channels. No personal footage is involved.
 
 ## Try a reel
 
@@ -119,25 +91,17 @@ The [offline check](check.py) loads the fonts and dependencies, checks the FFmpe
 | Montserrat Bold and ExtraBold, Instrument Serif Italic, pink `#FF4097` and white `#FFFFFF` | [Captions](references/caption-tools.md) |
 | Selecting recordings, timing effects, ducking and checking both channels | [Audio workflow](references/audio.md) |
 
-## How the audio works
-
-Use **real-estate-reels** as the entry point for property work. It reads EditX’s guides, looks up existing recordings and excludes synthesized audio. The companion stays separate so its library can be managed independently. The reel workflow keeps the voice centered, times effects to visible events and writes separate dialogue, music, effects and mix files.
-
-Run `python scripts/editx_audio.py --inventory` to see available recordings and missing assets. With a custom install, run it from the **installed** real-estate-reels folder. The [cut list](assets/editx-audio.json) contains timings and file fingerprints. The audio files remain in EditX.
-
-The supplied EditX selections have unverified publication rights. For a private audition, use `--private-review` on both selection and mixing. For a publishable edit, use recordings cleared for that project. See the [project library format](references/audio.md#accept-links-without-making-the-user-tag-them) to supply your own. Keep footage, transcripts, private links and exports outside Git.
-
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
-| Git says the repository is missing | Check read access to the private EditX repository. Use `--only-reels` if EditX is unavailable. |
-| Python cannot import `cv2`, `PIL` or `numpy` | Use the virtual environment’s Python for both pip and the agent’s scripts. |
-| No `ass` filter or `libx264` encoder | Check `ffmpeg -filters` and `ffmpeg -encoders`. Install a build with libass and x264. |
-| EditX reports zero cuts | Check the path, run the inventory command and inspect `unavailable`. Files changed since review need a new audition. |
-| A voice comes through one ear | Run `python scripts/dialogue.py cut.mp4` on the clean recording. Follow the [channel repair steps](references/audio.md#keep-speech-in-both-ears) before mixing. |
-| A second install skips a folder | Existing skills are preserved. For an update, pull the checkout with `git pull --ff-only`, install to a fresh directory, test it, and back up your prior skill and media index before switching. |
+| Skill upload is unavailable | Check your workspace’s skill settings or use the local installation above. |
+| Music or effects are missing | From the skill folder run `python scripts/score.py --inventory --bundled-only`. Restore the full package if a file is missing or changed. |
+| Voice comes through one ear | Inspect the original mic before mixing with `python scripts/dialogue.py cut.mp4`. Follow the [channel instructions](references/audio.md#1-protect-the-real-voice). |
+| Python cannot import cv2, PIL or numpy | Use the same virtual environment for pip, the check and the renderer. |
+| FFmpeg lacks a filter or encoder | Inspect `ffmpeg -filters` and `ffmpeg -encoders` for ass, ebur128 and libx264. |
+| An existing installation is skipped | The installer preserves existing skills. Test the updated package in a fresh folder and back up your local media index before switching. |
 
-## Fonts and media
+## Media and privacy
 
-The font files include the [Montserrat license](assets/fonts/Montserrat-OFL.txt) and [Instrument Serif license](assets/fonts/InstrumentSerif-OFL.txt). The animated example above uses a fictional parcel diagram. This repository contains no client footage, reference stills or soundtrack files.
+See [Montserrat](assets/fonts/Montserrat-OFL.txt) and [Instrument Serif](assets/fonts/InstrumentSerif-OFL.txt) for font licenses. The demo uses an illustrative parcel diagram. No client footage, private tracks or credentials are included. Store project files, media indexes and exports outside the repository.

@@ -79,6 +79,9 @@ def fade(y, attack, release):
 def arrange(voice, plan, private):
     music, sfx = np.zeros_like(voice), np.zeros_like(voice)
     length, level = len(voice) / RATE, rms(voice)
+    music_only = level == 0
+    if music_only:
+        level = gain(-18)
     cues = []
     checked = {}
     for event in plan['tracks']:
@@ -108,7 +111,7 @@ def arrange(voice, plan, private):
         if len(y) <= at - start or len(y) < 16:
             raise ValueError(f"Missing attack or unusably short cue: {event['id']}")
         if kind == 'music':
-            target, scale = music, level * gain(-19) / rms(y)
+            target, scale = music, level * gain(0 if music_only else -19) / rms(y)
             fade(y, .25, .85)
         else:
             # Retain natural transients without making a keyboard hit as loud as speech.
@@ -150,7 +153,7 @@ def stereo(path, x):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('voice')
+    ap.add_argument('voice', help='Centered dialogue WAV, or - for a silent tour without speech')
     ap.add_argument('plan', type=Path)
     ap.add_argument('out', type=Path)
     ap.add_argument('--private-review', action='store_true')
@@ -159,13 +162,23 @@ def main():
     if args.out.exists():
         ap.error('Choose a fresh output directory.')
     plan = json.loads(args.plan.read_text(encoding='utf-8-sig'))
-    voice = read(local(args.voice), speech=True)
+    if args.voice == '-':
+        duration = number(plan.get('duration'), 0.1, 3600)
+        voice = np.zeros(round(duration * RATE), dtype=np.float32)
+        if not plan['tracks']:
+            ap.error('No tracks selected. Keep the original silent picture.')
+    else:
+        voice = read(local(args.voice), speech=True)
+        if 'duration' in plan and abs(len(voice)/RATE - number(plan['duration'])) > .05:
+            ap.error('Plan the score against the actual voice duration.')
     if args.picture:
         video = local(args.picture)
         v = info(video, 'v:0')
         if v['codec_name'] != 'h264' or abs(float(v['duration'])-len(voice)/RATE) > .05:
             ap.error('Use an H.264 cut matching the dialogue within 50 ms.')
     tracks, cues = arrange(voice, plan, args.private_review)
+    if not np.any(tracks['mix']):
+        ap.error('No audible layer left to mix.')
     args.out.mkdir(parents=True, exist_ok=False)
     with tempfile.TemporaryDirectory(dir=args.out) as folder:
         tmp = Path(folder)

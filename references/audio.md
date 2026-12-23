@@ -1,102 +1,105 @@
-# Get music and sound effects from EditX
+# Recorded music and sound effects
 
-Use this workflow on every styled real estate edit. The agent handles discovery, audition, selection, placement, mixing and export. Keep the user's original dialogue. Honor silence, library-only or specific-track instructions.
+Run this workflow for every styled reel. Use the available recordings and local tools. No other editing skill, account, web access or remote sound library is required.
 
-## Load EditX each time
+## 1. Protect the real voice
 
-Run from the real-estate-reels directory with Python 3, NumPy, FFmpeg and FFprobe. Keep all job files in the project folder, shown here as `$JOB`.
+Finish the speech cut first. Keep picture and sound linked, preserve the last syllable and listen through every join. Keep different speakers and intentional location ambience on separate tracks. Mark the final duration, first clear word, gestures, list items, numbers, changes of subject and closing action. Keep these times fixed when choosing music.
 
-```sh
-python3 scripts/editx_audio.py --inventory
-```
+Listen to the left and right channels separately. A two-channel file may contain a voice on only one side. On a single-mic take, send the clean mic to both ears. A second quiet channel may be a safety take. Never boost an empty channel. For two coherent channels, check that summing them preserves the voice. Never center an already mixed soundtrack as a shortcut.
 
-1. The [selector](../scripts/editx_audio.py) finds EditX beside this skill or under `~/.codex/skills/editx`. Use `EDITX_SKILL` or `--editx /path/to/editx` for another installation. Read the paths in `guides`. Follow “Score the performance” in EditX's SKILL.md, the scene and source notes in references/music.md and “Choose by action”, “Sync cuts and effects” and “Mix and delivery” in references/sound.md. Use its guidance for audio only.
-2. Use EditX’s local `assets/music/`, `assets/music/markers/` and `assets/shortlist/` first. The [auditioned cuts](../assets/editx-audio.json) point to existing files and timings. Checksums detect replacements. These cuts are starting options, never a fixed soundtrack. Listen to the chosen passage on each edit.
-3. Inspect other available recordings for the actual subject. Inventory lists additional and excluded files separately from usable cuts. When a file is missing, follow the source link beside the matching track in EditX’s music guide or the numbered Drive folder for that WAV under “Choose by action”. Use the connected Drive tools for authorized files. Retrieve the actual audio, check its content and keep it local to the project. If EditX is unavailable, use the saved collection and supplied links. Do not make the user tag or resubmit accessible files.
-4. Verify how each new recording was made, audition it and record the appropriate trim and tags in the project library below. Check file metadata as well as recording notes. Pass that index with `--library "$JOB/reel-media.json"`. Repeat for multiple libraries. The selector also reads [the saved library](../assets/media-library.json). Keep unrelated entries intact. Links alone are retrieval hints. The mixer needs actual files.
-5. Exclude synthesized audio on every pass. Skip EditX’s generated scores Blue Pencil and Latent, synthetic MP3s, `assets/synth/`, the Kenney interface pack with GameSynth sounds, automated synthesis in EditX's soundtrack renderer and synthetic fallback sounds. Keep unverified origins out of selection. Mute audio embedded in visual overlays. Use only recorded dialogue, music, natural ambience and recorded effects.
-
-## Spot and render the score
-
-For a private edit, use `--private-review` on both planning and mixing to include the user's review recordings. EditX lists its supplied Drive MP3s and WAVs as unverified for publication. For publication omit that option on both commands, use recordings cleared for that use and keep any private audition distinct. Never copy library media into the skill ZIP.
-
-- Compare two suitable passages under the hook, busiest line and ending when available. Keep one cohesive bed. Match mood to delivery and topic. Change passages on a new job when alternatives fit, save the chosen IDs and timings for revisions and respect explicit choices.
-- On presenter edits, follow stressed words, list markers, amounts, icon arrivals and the closing action. On a listing, listen to the site sound first. Support a wide reveal, location pin, area and price. Give the voice room between accents. Keep intentional quiet.
-- If the visual timeline uses [motion cues](motion.md), pass its JSON for automatic spotting. Otherwise write an `events.json` array such as `[{"at":1.25,"cue":"reveal"},{"at":4.6,"cue":"price"}]` and use `--events` in place of `--graphics`. Times are seconds from the final cut. For a picked effect, include its `id`. Use `--music-id` to lock a bed, `--music-at` to delay it and `--seed` for a repeatable draw. Use `--no-music` or `--no-sfx` for a single layer.
-- For tracks with `markers`, read the selected marker file and use EditX’s `scripts/beat_sync.py` with `--beats`, `--music-in`, `--timeline-in`, `--duration` and `--fps` set to the actual cut. Listen for accents and swells. Move music before speech. Keep word and gesture cues locked. Align the effect's audible attack to the picture. The mixer subtracts the `peak` delay automatically.
-
-Example for a private review. Set the actual duration, topic and mood. Use new output paths for each revision. Prepare the clean speech stem as described below.
+In the examples, run commands from the directory containing SKILL.md and set `JOB` to a writable project folder. Use fresh filenames. In a hosted session, locate the actual resources, use available file tools and return the media in the conversation. Do not depend on a desktop path.
 
 ```sh
-python3 scripts/editx_audio.py --topic advice --mood confident --duration 32.4 \
-  --graphics "$JOB/cues.json" --private-review --output "$JOB/plan.json"
-python3 scripts/mix_audio.py "$JOB/voice.wav" "$JOB/plan.json" "$JOB/review" \
-  --picture "$JOB/picture.mp4" --private-review
-python3 scripts/dialogue.py "$JOB/review/final.mp4" --check
+python scripts/dialogue.py "$JOB/cut.mp4"
+python scripts/dialogue.py "$JOB/cut.mp4" --output "$JOB/voice.wav"
 ```
 
-Inspect the plan before mixing. Check `unmatched` and `unavailable`, audition alternatives, and refine cue times or gain. The selector favors cleared matches and randomizes among equal fits. With no match, the plan explains the gap and the selector exits 1. Keep usable layers. Respect the user's original audio when no addition fits. Never fill gaps with generated sound.
+The [dialogue helper](../scripts/dialogue.py) can recognize a nearly empty side. For ambiguous inputs, listen before choosing `--use left`, `--use right` or `--use both`. Skip this step for a genuinely silent property tour.
 
-The [mixer](../scripts/mix_audio.py) takes a centered dialogue WAV and the plan. It writes 48 kHz stereo dialogue, music, effects, mix and an exact cue log to a fresh directory. With a matching H.264 picture, it replaces the existing sound with the new mix in final.mp4. Leave off `--picture` for audio alone. The bed starts about 19 dB under speech, fades at the boundaries and ducks around marked amounts and invitations. Adjust `duck` with rows of start seconds, end seconds and positive dB reduction. Check each rendered layer, voice clarity, peak level and both ears. Keep stems with the project. Mention the track, effects and any usage limitations at handoff.
+## 2. Find recordings without a second skill
 
-## Keep speech in both ears
+Run `python scripts/score.py --inventory --bundled-only` to list the included music and effects. They are already trimmed and tagged. Read [the index](../assets/audio/index.json) for cue names, start times, durations, attack offsets and file fingerprints. Missing optional sources must never stop selection of other layers.
 
-From the skill directory, use [the dialogue helper](../scripts/dialogue.py) on the timed dialogue before adding any other sound. It needs NumPy, FFmpeg and FFprobe. Use a fresh WAV path. The first command inspects the mic, the second saves a centered dialogue stem and the third checks the exported mix.
+1. Respect the user's specific track, silence, no-music, no-effects or library-only instructions. Keep recordings the user already approved across revisions. Use only real recorded music, voices, effects and ambience. Exclude synthesizers, MIDI, generated tones, artificial swells, generated speech and files of uncertain origin. Mute incidental sound on imported overlays.
+2. If the user supplies audio, check project files, attachments and the [saved index](../assets/media-library.json). For a link, use authorized file access, retrieve the recording, listen to it and keep a local project copy. A link, title or extension alone cannot establish content or rights. Do not send private video to a sound provider.
+3. If EditX is explicitly available, its known recordings can be considered with `--editx /path/to/editx --private-review` for a private audition. Never install it to complete a reel. Never require its guides, scripts, private links, synthesized library or default renderer. When an optional recording is missing, incompatible or unavailable for publication, choose the included alternative for that layer. If the user locked a specific missing recording, flag it and keep that layer open.
+4. Use the included [piano performances](../assets/audio/music/SOURCES.md) and [recorded effects](../assets/audio/foley/SOURCES.md) for any remaining matching cues. These sources carry CC0 dedications. If nothing fits a particular moment, preserve speech and natural sound. Do not fabricate a replacement.
+
+## 3. Choose a score by ear
+
+Match the energy of the delivery to the action on screen. Compare two passages at similar loudness under the hook, densest sentence and payoff. Choose one coherent bed. Randomize only between equally good fits. Use a new passage if the previous reel would sound repetitive. Preserve the selected IDs for subsequent edits.
+
+| Story | Starting choice | What to listen for |
+| --- | --- | --- |
+| Calm education, document advice, reflective land tour | `prelude-c-major` | Warm arpeggios under speech, space around qualifications |
+| Brisk explanation, friendly pitch or a sequence of features | `prelude-f-sharp-major` | Short piano attacks that leave consonants audible |
+| Strong emotion or sensitive information | Drop the bed or use location sound | A quiet moment that gives the statement space |
+| A particular genre requested by the user | A matching approved recording | Use an authentic recording and preserve its character |
+
+The two included excerpts last about 45 seconds each. For longer videos, score a section, end on a phrase and let ambience carry another section. A second suitable recording can follow at a genuine change of subject. Do not force an arbitrary loop. For a short clip, slide the musical passage to the reveal and choose the cleanest ending.
+
+## 4. Time each effect
+
+Work from the most important moment back toward the hook. Cut a music excerpt, find its first pulse, phrase changes, loud notes and quiet pockets. Inspect `timeline_beats` for candidate piano attacks, then listen. Irregular phrases do not need a rigid tempo. The music moves to the spoken action. Never move a price or gesture to make a downbeat fit.
+
+| Visible event | Included recording | Starting timing |
+| --- | --- | --- |
+| A headline, list entry or amount | `key-tap` | Around 0.13 s after a headline starts, 0.19 s after a list entrance, 0.11 s after an amount appears |
+| Pin, icon or invitation | `switch-click` | At the marker's landing, typically 0.15 s after entry |
+| A real image appears | `shutter` | With the photo change, once per sequence |
+| Zoom out, site reveal, change of section | `stick-swish` | Let the audible sweep peak as the move settles |
+| Deed, site plan or map | `page-turn` | Let the turn resolve as the document becomes readable |
+
+Keep quick clusters separate from quiet bridges. On a presenter reel, follow the first finger count, the main amount and the final action. On a showcase, preserve useful site sound and prioritize the entrance, property reveal, road, area and price. Avoid an effect for every word, and skip a hit if an existing musical accent already does the job.
+
+The [selector](../scripts/score.py) can spot events from the [motion timeline](motion.md). Choose the actual topic, mood and cut duration in seconds. This example uses the included pack only.
 
 ```sh
-python3 scripts/dialogue.py cut.mp4
-python3 scripts/dialogue.py cut.mp4 --output voice.wav
-python3 scripts/dialogue.py final.mp4 --check
+python scripts/score.py --topic advice --mood confident --duration 32.4 \
+  --graphics "$JOB/cues.json" --moves "$JOB/moves.json" --bundled-only \
+  --output "$JOB/plan.json"
 ```
 
-For a single active mic with a silent partner, copy the clean side to both channels. The helper can identify a near-silent side or a mono input. For two active mics, an ambient channel, strong imbalance or phase problems, audition each channel and use `--use left` or `--use right` for the clean voice. Use `--use both` for coherent matching dialogue. Retain separate speakers and intentional stereo ambience on their own tracks. Do not fold an already mixed soundtrack into the dialogue stem.
+Omit either timeline if it is unavailable. For hand-timed events use `--events "$JOB/events.json"` instead of `--graphics` and `--moves`. The following example locks the price and lets a transition move by up to 50 ms toward a nearby musical accent.
 
-Check the centered stem by itself. Deliver two-channel AAC at 48 kHz. Check the actual encoded output left alone, right alone and in mono, including the last word. The export check flags a level gap above 1 dB or weak correlation for spoken reels. Check for speech on each side even when balanced music masks an empty mic channel. Fix a failed check at the dialogue stem and re-export. Aim near −14 LUFS integrated for this style with peaks below −1 dBTP.
+```json
+[
+  {"at":1.25,"cue":"reveal","move_ms":50},
+  {"at":3.10,"cue":"pin"},
+  {"at":5.40,"cue":"amount","id":"key-tap","gain_db":-2}
+]
+```
 
-## Accept links without making the user tag them
+- `at` is the desired audible attack. `in` is a trim measured from the recording start. `peak` is the attack offset within that trim. The [mixer](../scripts/mix_audio.py) automatically begins playback at `at - peak`. Do not subtract the offset twice. A cue crossing the opening is trimmed.
+- `--music-id` selects a particular compatible passage. `--music-at` delays it. Use `--no-music`, `--no-sfx`, or `--seed` as needed. For speech alone, use the centered dialogue directly.
+- Inspect the chosen recordings, `unmatched` and `unavailable` before rendering. If there is no selection, the helper writes the gaps and exits 1. Adapt the cue or leave the gap quiet. Never describe an unrendered suggestion as a completed mix.
 
-First check the user's current instructions, project media and [saved library](../assets/media-library.json). Respect a named track or a request for clean dialogue. When given links, resolve each accessible file or folder using the appropriate service. Audition the actual sound before selection. A page, preview, expired link or mislabeled file does not establish that the media is usable. For inaccessible choices, identify the exact missing file and ask for an accessible link only when needed.
+## 5. Export and verify
 
-Build an index from the available material. Resolve local paths relative to the library JSON file. Keep stable share links for retrieval, then give the mixer downloaded local paths. Record an excerpt with `in` and `duration` in seconds. For effects, also set `peak` to the audible attack offset from the trimmed start. Optional `gain_db` adjusts a cue. Keep expiring access tokens and credentials out of shared files and responses. Use a project-local `reel-media.json` for this job. When the user supplies links as a reusable collection for this skill, merge stable references and tags into `assets/media-library.json` alongside existing entries, preserving unrelated tracks. For future jobs, combine that collection with current project tracks after filtering for availability, duplicates and the user's scope. Keep private client material project-local.
+Use a clean, aligned H.264 picture and matching dialogue stem. For a silent tour substitute a single hyphen for the first argument, in place of the WAV. This uses the plan duration and the recordings alone. For audio-only output, omit `--picture`.
 
-Record one object per selectable asset. Mark audio with `"origin":"recorded"` and `"synthetic":false` only after checking its source. Set usage to `cleared` for approved uses or `review` for private listening. Unknown audio is excluded. Use visual effects with their audio muted. IDs must be unique. Example format only, with illustrative paths and tags.
+```sh
+python scripts/mix_audio.py "$JOB/voice.wav" "$JOB/plan.json" "$JOB/mix" \
+  --picture "$JOB/picture.mp4"
+python scripts/dialogue.py "$JOB/mix/final.mp4" --check
+```
+
+The mixer replaces the picture’s existing sound. Start music roughly 19 dB below speech. Match effect levels by ear against nearby speech. Use the plan's `duck` rows to reduce music around prices, names and the final action. Each row gives start, end and positive dB reduction. Listen through the first word, every transition, dense speech and the ending. Correct any masked syllable or abrupt tail.
+
+Check 48 kHz stereo AAC, left alone, right alone and mono. Aim around −14 LUFS integrated and below −1 dBTP on the encoded file. The check flags a level gap over 1 dB or weak correlation. Inspect the dialogue stem separately to catch music hiding an empty mic. Retain the dialogue, music, effects, mix WAVs and cue log for revisions. Return the finished MP4 and mention recording choices and any omitted layer.
+
+## Add a project library
+
+Use `--library "$JOB/reel-media.json"` instead of `--bundled-only` for user recordings with automatic local fallback. Repeat the flag for more indexes. Use `--no-bundled` for library-only requests. Keep project-specific files, permissions and expiring links out of the skill. Record local paths relative to the JSON file or as absolute paths. Tag by topic, mood, cue and actual usage permission after listening. Example only.
 
 ```json
 {
   "tracks": [
-    {"id":"field-a","kind":"music","origin":"recorded","synthetic":false,"usage":"cleared","source":"media/field-a.wav","topics":["land"],"moods":["calm","hopeful"]},
-    {"id":"lift-2","kind":"sfx","origin":"recorded","synthetic":false,"usage":"cleared","source":"media/lift-2.wav","topics":["any"],"moods":["hopeful"],"cues":["reveal","rise"]},
-    {"id":"light-flash","kind":"effect","source":"media/flash.mov","topics":["land"],"moods":["energetic"],"cues":["whip"]},
-    {"id":"take-b","kind":"voice","origin":"recorded","synthetic":false,"usage":"cleared","source":"media/take-b.wav","topics":["land"],"moods":["hopeful"],"cues":["site7-line4-en"]}
+    {"id":"guitar","kind":"music","source":"media/guitar.wav","origin":"recorded","synthetic":false,"usage":"cleared","topics":["land"],"moods":["warm"],"in":4,"duration":38},
+    {"id":"gate","kind":"sfx","source":"media/gate.wav","origin":"recorded","synthetic":false,"usage":"cleared","cues":["reveal"],"peak":0.12}
   ]
 }
 ```
 
-Classify vocal pops, breaths, exclamations or spoken sound effects as SFX when they serve as accents. Choose a voice take only when the user wants a voice track and the recording has the correct speaker, language, exact words and property. A narration take's cue ID refers to one approved line. Keep the existing presenter by default. Tag visual overlays and transitions as kind `effect`. Preview them, confirm their direction and compositing method, then match their event to the movement in the cut. Keep locked effects, natural speech and other mandatory media out of random selection.
-
-## Match first, randomize second
-
-Infer a topic from the story and mood from delivery, pacing, light and intended response. Use the same vocabulary for the job and the library. A speaker can be calm while discussing a deal. Examples are starting points.
-
-| Story and delivery | Music to audition | SFX opportunities |
-|---|---|---|
-| Confident agent advice | Clean rhythmic pulse with space for speech | Soft tick on an icon, swish on a title exchange |
-| Quiet land tour | Warm, spacious instrumental | Subtle ambient texture, soft rise into a wide view |
-| Development possibilities | Building cinematic rhythm | Low impact on a reveal, restrained machinery on a concept |
-| Energetic offer | Brisk, clear beat | Short sweep into the location, light accent on a price |
-
-For individual assets or visual effects, pass the actual index path to [the selector](../scripts/pick_media.py).
-
-```sh
-python3 scripts/pick_media.py /path/to/reel-media.json --kind music --topic land --mood hopeful
-python3 scripts/pick_media.py /path/to/reel-media.json --kind sfx --topic land --mood hopeful --cue reveal
-python3 scripts/pick_media.py /path/to/reel-media.json --kind effect --topic land --mood energetic --cue whip
-```
-
-The helper only selects metadata. By default it accepts only checked and cleared recordings. Add `--private-review` to allow reviewed recordings tagged `review` for a separate private audition. It never bypasses the recorded-audio filter. It rejects conflicting tags, prefers exact matches over generic tags, then draws randomly among ties. Missing tags, `any` or `*` are generic. Use them only for genuinely flexible tracks. Voice, visual effects and SFX need an explicit matching cue. For another variation use `--exclude` followed by previous IDs if alternatives exist. For reproducibility save the chosen IDs and timing. An optional `--seed` repeats a choice for an unchanged index. Keep approved picks across revisions unless the direction changes.
-
-Exit 0 gives a selected track. Exit 1 means no suitable track. Exit 2 means invalid arguments or index. Correct malformed entries, then retry. If a selection is unusable, exclude its ID and try the remaining eligible pool. Stop when exhausted. Do not invent audio links or claim a track was mixed when only suggested.
-
-## Mix to the picture
-
-Use one coherent bed through related shots. Time a soft sweep to peak as a visible zoom settles, or a short tick to the completion of an icon. Pick a few accents and leave space between them. Leave the visual accent silent if a recorded effect is unavailable. Respect any library-only or dialogue-only request. Let a sentence begin over the preceding aerial if it bridges the cut. Place accents at the moment the word, icon or reveal lands. Avoid a sound on every caption. Duck competing frequencies and volume around dialogue, keep important numbers clear and avoid clipping. Audition the actual export on headphones and at low volume. Trim or fade the tail deliberately.
+For each effect use a matching event name. Record approved publication use as `cleared`. Use `review` for authorized private auditions only and pass `--private-review` to both commands. Unknown permission and synthetic flags are excluded. The [single-asset selector](../scripts/pick_media.py) also supports a specific supplied voice take or a silent visual overlay. Verify the exact speaker, line, subject and property. Keep the original speaker by default.

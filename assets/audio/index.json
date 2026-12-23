@@ -1,0 +1,312 @@
+{
+  "recordings": [
+    {
+      "file": "music/prelude-c-major.mp3",
+      "sha256": "5fabc08fc2554dc2b6abf7496e15e093cf2c85c54e4b35d3ceaa1484f58d59f3",
+      "kind": "music",
+      "usage": "cleared",
+      "notes": "Bach, performed by Kimiko Ishizaka. C major, BWV 846. Steady arpeggios for a measured explanation or a spacious property tour.",
+      "cuts": [
+        {
+          "id": "prelude-c-major",
+          "in": 0,
+          "duration": 45.25,
+          "moods": [
+            "warm",
+            "calm",
+            "serious",
+            "relaxed",
+            "reflective",
+            "hopeful",
+            "gentle",
+            "informative",
+            "confident",
+            "quiet",
+            "elegant",
+            "thoughtful",
+            "reassuring",
+            "educational",
+            "premium",
+            "luxury"
+          ],
+          "beats": [
+            0.344,
+            1.124,
+            1.939,
+            3.294,
+            4.599,
+            5.374,
+            5.909,
+            6.439,
+            6.969,
+            7.729,
+            8.849,
+            9.649,
+            11.009,
+            11.789,
+            12.329,
+            13.149,
+            13.964,
+            15.324,
+            16.364,
+            17.479,
+            18.284,
+            18.809,
+            19.619,
+            20.429,
+            20.949,
+            21.739,
+            22.534,
+            23.589,
+            24.144,
+            24.679,
+            25.204,
+            25.999,
+            26.834,
+            27.649,
+            28.184,
+            29.224,
+            30.029,
+            30.579,
+            31.114,
+            32.144,
+            32.719,
+            33.489,
+            34.294,
+            35.094,
+            35.644,
+            36.444,
+            37.009,
+            37.799,
+            38.894,
+            39.424,
+            39.969,
+            40.774,
+            41.324,
+            42.094,
+            43.459,
+            44.004
+          ]
+        }
+      ]
+    },
+    {
+      "file": "music/prelude-f-sharp-major.mp3",
+      "sha256": "1bd180dcd9c414c7a612ced95729d88f5756295c086f521368baecea5957b677",
+      "kind": "music",
+      "usage": "cleared",
+      "notes": "Bach, performed by Kimiko Ishizaka. F-sharp major, BWV 858. Light, articulated piano for a conversational hook or lively reveal.",
+      "cuts": [
+        {
+          "id": "prelude-f-sharp-major",
+          "in": 0,
+          "duration": 44.7,
+          "moods": [
+            "warm",
+            "lively",
+            "upbeat",
+            "hopeful",
+            "conversational",
+            "friendly",
+            "confident",
+            "energetic",
+            "informative",
+            "bright",
+            "playful",
+            "positive",
+            "optimistic",
+            "excited",
+            "engaging",
+            "brisk",
+            "educational"
+          ],
+          "beats": [
+            1.179,
+            1.704,
+            3.239,
+            4.004,
+            4.529,
+            5.334,
+            6.114,
+            6.904,
+            8.769,
+            9.544,
+            10.359,
+            11.164,
+            11.949,
+            12.764,
+            13.814,
+            14.339,
+            15.139,
+            15.669,
+            16.209,
+            17.574,
+            19.189,
+            20.204,
+            20.739,
+            21.549,
+            22.339,
+            22.889,
+            23.414,
+            23.944,
+            24.494,
+            25.544,
+            26.854,
+            27.679,
+            30.069,
+            30.614,
+            31.164,
+            31.704,
+            32.229,
+            32.754,
+            33.789,
+            34.359,
+            35.209,
+            36.159,
+            36.709,
+            37.474,
+            38.129,
+            38.949,
+            39.649,
+            40.184,
+            40.704,
+            41.239,
+            42.804,
+            43.619
+          ]
+        }
+      ]
+    },
+    {
+      "file": "foley/key-tap.wav",
+      "sha256": "5422090f3c125f3706a2f31943db57e3eddc8a0c345e5d26be7fbbaac955f29a",
+      "kind": "sfx",
+      "usage": "cleared",
+      "notes": "Mechanical keyboard. A short tap for a word or amount.",
+      "cuts": [
+        {
+          "id": "key-tap",
+          "in": 0,
+          "duration": 0.223,
+          "peak": 0.038062,
+          "cues": [
+            "list",
+            "amount",
+            "price",
+            "step",
+            "label",
+            "title",
+            "number",
+            "typing",
+            "area",
+            "count",
+            "figure"
+          ],
+          "gain_db": 0
+        }
+      ]
+    },
+    {
+      "file": "foley/switch-click.wav",
+      "sha256": "5f43b83b45dd14e801942f1291bc642fc2c4e332539cadad6e0134d85b21fa4f",
+      "kind": "sfx",
+      "usage": "cleared",
+      "notes": "Physical switch for a list marker, location pin or CTA.",
+      "cuts": [
+        {
+          "id": "switch-click",
+          "in": 0,
+          "duration": 0.181,
+          "peak": 0.037354,
+          "cues": [
+            "list",
+            "icon",
+            "pin",
+            "step",
+            "cta",
+            "label",
+            "amount",
+            "setup",
+            "confirm"
+          ],
+          "gain_db": 0
+        }
+      ]
+    },
+    {
+      "file": "foley/shutter.wav",
+      "sha256": "5a2068f445d62dc50fc63eb64a7948d54212fbf49a269637bec066fc23abac02",
+      "kind": "sfx",
+      "usage": "cleared",
+      "notes": "Canon EOS 350D shutter for a still or photo sequence.",
+      "cuts": [
+        {
+          "id": "shutter",
+          "in": 0,
+          "duration": 0.396,
+          "peak": 0.093688,
+          "cues": [
+            "photo",
+            "still",
+            "camera",
+            "listing",
+            "image"
+          ],
+          "gain_db": -2
+        }
+      ]
+    },
+    {
+      "file": "foley/stick-swish.wav",
+      "sha256": "d98f56a57752ae01f7bee67e43094b9ef8b076731f4470c4aa1c96032883c400",
+      "kind": "sfx",
+      "usage": "cleared",
+      "notes": "A stick swung past a microphone. Use at a major transition.",
+      "cuts": [
+        {
+          "id": "stick-swish",
+          "in": 0,
+          "duration": 0.457,
+          "peak": 0.118188,
+          "cues": [
+            "zoom",
+            "transition",
+            "reveal",
+            "pullback",
+            "rise",
+            "whip",
+            "push",
+            "sweep",
+            "wide",
+            "whoosh"
+          ],
+          "gain_db": -6.0
+        }
+      ]
+    },
+    {
+      "file": "foley/page-turn.wav",
+      "sha256": "f740cd5cb51dc73b88349a90bc84645c707dd5447ea64dcf190d7e55d6521a18",
+      "kind": "sfx",
+      "usage": "cleared",
+      "notes": "Paper page turning. Land on a plan, map or document.",
+      "cuts": [
+        {
+          "id": "page-turn",
+          "in": 0,
+          "duration": 0.769,
+          "peak": 0.269667,
+          "cues": [
+            "document",
+            "plan",
+            "paper",
+            "map",
+            "terms",
+            "deed"
+          ],
+          "gain_db": -12.0
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check an installed skill offline. The optional render uses a temporary silent clip."""
+"""Check an installed skill offline. The optional render uses a temporary offline clip."""
 import argparse
 import json
 from pathlib import Path
@@ -34,8 +34,8 @@ def check_core():
     from PIL import ImageFont
     print(f'Python {sys.version.split()[0]}, NumPy {numpy.__version__}, '
           f'OpenCV {cv2.__version__}, Pillow {PIL.__version__}')
-    scripts = 'captions dialogue editx_audio graphics mix_audio pick_media zoom'
-    files = ['SKILL.md', 'assets/media-library.json', 'assets/editx-audio.json']
+    scripts = 'captions dialogue score graphics mix_audio pick_media zoom'
+    files = ['SKILL.md', 'assets/media-library.json', 'assets/audio/index.json']
     files += [f'scripts/{s}.py' for s in scripts.split()]
     files += [f'references/{s}.md' for s in ('audio', 'caption-tools', 'motion', 'presenter', 'showcase')]
     for name in files:
@@ -53,16 +53,23 @@ def check_core():
     print('Core files, fonts, FFmpeg and ffprobe ready.')
 
 
-def check_editx(required):
-    data = json.loads(run(sys.executable, '-B', SCRIPTS / 'editx_audio.py', '--inventory'))
-    root = Path(data['editx'])
-    cuts = [item for item in data['tracks'] if Path(item['source']).is_relative_to(root / 'assets')]
-    music, sfx = (sum(item['kind'] == k for item in cuts) for k in ('music', 'sfx'))
-    print(f'EditX path {root} ({music} music cuts, {sfx} SFX cuts)')
-    if not (all(data['guides'].values()) and music and sfx):
-        note = 'EditX unavailable or incomplete. Install it alongside this skill or set EDITX_SKILL.'
-        require(not required, note)
-        print('Optional dependency skipped. ' + note)
+def check_audio():
+    import hashlib
+    data = json.loads(run(sys.executable, '-B', SCRIPTS / 'score.py', '--inventory'))
+    cuts = [t for t in data['tracks'] if t.get('collection') == 'bundled']
+    found = {kind: set() for kind in ('music','sfx')}
+    for item in cuts:
+        path = Path(item['source'])
+        require(path.is_relative_to(ROOT/'assets/audio'), 'Pack contains an external file.')
+        require(item['origin']=='recorded' and item['synthetic'] is False
+                and item['usage']=='cleared', 'Invalid bundled recording declaration.')
+        require(hashlib.sha256(path.read_bytes()).hexdigest() == item['sha256'],
+                f'Changed audio file {path.name}')
+        found[item['kind']].add(path)
+    require(all(found.values()), 'Missing music or effects. Restore the bundled recordings.')
+    require(not any('bundled' in entry or 'Changed file' in entry for entry in data['unavailable']),
+            'Incomplete audio pack. Run scripts/score.py --inventory for details.')
+    print(f"Standalone audio ready. {len(found['music'])} music files and {len(found['sfx'])} effects.")
 
 
 def smoke(work):
@@ -94,16 +101,27 @@ def smoke(work):
     red, green, _ = images[7, 280:370].transpose(2, 0, 1)
     require(white.sum() > 100 and ((red > 180) & (green < 140)).sum() > 100,
             'The test captions did not render in white and pink.')
-    print('Silent render passed. Verified 12 frames, zoom movement and both caption layers.')
+    print('Picture passed. Verified 12 frames, zoom movement and both caption layers.')
+    (work/'events.json').write_text('[{"at":0.45,"cue":"amount"}]', encoding='utf-8')
+    run(sys.executable, '-B', SCRIPTS / 'score.py', '--duration', '1', '--topic', 'land',
+        '--mood', 'warm', '--events', 'events.json', '--output', 'plan.json', '--seed', 'check',
+        '--bundled-only', cwd=work)
+    run(sys.executable, '-B', SCRIPTS / 'mix_audio.py', '-', 'plan.json', 'mixed',
+        '--picture', 'zoomed.mp4', cwd=work)
+    for stem in ('music', 'sfx'):
+        raw = run(*ff, '-i', f'mixed/{stem}.wav', '-ac', '1', '-f', 'f32le', '-', cwd=work)
+        samples = np.frombuffer(raw, '<f4')
+        require(len(samples)==48000 and np.max(np.abs(samples))>.001, 'Silent or mistimed '+stem)
+    run(sys.executable, '-B', SCRIPTS / 'dialogue.py', 'mixed/final.mp4', '--check', cwd=work)
+    print('Audio passed. Recorded music and effect audible, stereo checked after AAC encoding.')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--require-editx', action='store_true', help='Require EditX guides and matching audio')
     parser.add_argument('--smoke', action='store_true', help='Render and inspect a one-second test clip')
     args = parser.parse_args()
     check_core()
-    check_editx(args.require_editx)
+    check_audio()
     if args.smoke:
         with tempfile.TemporaryDirectory() as folder:
             smoke(Path(folder))
