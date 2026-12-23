@@ -1,0 +1,4 @@
+interface:
+  display_name: "Real Estate Reels"
+  short_description: "Edit real estate reels with motion, music and EditX effects"
+  default_prompt: "Use $real-estate-reels to edit this video, identify where property footage would help, time visible camera zooms and pink-and-white Montserrat captions to the speech, center the voice in both ears and mix recorded background music and timed effects from EditX or my library. Never use synthesized audio."

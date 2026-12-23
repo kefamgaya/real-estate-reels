@@ -1,0 +1,27 @@
+{
+  "recordings": [
+    {
+      "file": "music/14-echo-sax-end.mp3",
+      "sha256": "6d7494c0d24c1815ac72a120e96b23782a2e92ef1ce26fb67769693d057fd08a",
+      "kind": "music", "usage": "review",
+      "notes": "EditX Drive track 14. Solo saxophone reviewed by ear for a relaxed or explanatory reel. Compare two passages under the actual speech.",
+      "cuts": [
+        {"id":"editx-sax-opening","in":0.255,"duration":32.4,"moods":["calm","warm","confident","informative","hopeful","reflective"]},
+        {"id":"editx-sax-response","in":20,"duration":12,"moods":["calm","warm","reflective","hopeful","relaxed"]}
+      ]
+    },
+    {
+      "file": "shortlist/04 Light typing.wav",
+      "sha256": "ca95a2352b481b29ae5447681745eba04726d9e707d67b7b0285c8d69e2e315c",
+      "kind": "sfx", "usage": "review",
+      "notes": "EditX Drive shortlist 04. Distinct keyboard strokes reviewed by ear. Use short individual attacks or a pair for a figure.",
+      "cuts": [
+        {"id":"editx-key-light","in":0,"duration":0.114,"peak":0.0421,"cues":["list","icon","title","cta","label","pin","step"]},
+        {"id":"editx-key-dry","in":0.206,"duration":0.117,"peak":0.037,"cues":["list","reveal","step","label","pin","icon","cta"]},
+        {"id":"editx-key-soft","in":0.370,"duration":0.116,"peak":0.046,"cues":["list","step","label","title","icon","cta","pin"]},
+        {"id":"editx-keys-pair","in":0.112,"duration":0.213,"peak":0.050,"cues":["reveal","price","amount","area","terms","number"]},
+        {"id":"editx-typing","in":0,"duration":0.728,"peak":0.0421,"cues":["typing","document"]}
+      ]
+    }
+  ]
+}
