@@ -10,13 +10,29 @@ An editing skill for AI agents working with property videos. Give the agent a ta
 
 Copy the following message into an agent with Git access and a terminal.
 
-> Install real-estate-reels from https://github.com/kefamgaya/real-estate-reels and its companion https://github.com/kefamgaya/EditX. Read the README and inspect install.py first. Use my agent’s skills directory. Preserve existing installations. Use a Python 3.10+ virtual environment for requirements.txt, check FFmpeg and ffprobe, then run the installed check.py with --require-editx --smoke. Report both install paths and the test result. If EditX is inaccessible, install real-estate-reels alone and tell me what is missing. Use recorded audio only. Keep client media local.
+> Install real-estate-reels from https://github.com/kefamgaya/real-estate-reels. Read the README and inspect install.py first. Use my agent’s skills directory. Preserve existing installations. Use a Python 3.10+ virtual environment for requirements.txt and check FFmpeg and ffprobe. If I have access to https://github.com/kefamgaya/EditX, install both skills and run the installed check.py with --require-editx --smoke. Otherwise use --only-reels and run check.py --smoke. Report the install paths and test result. Use recorded audio only. Keep client media local.
 
-Both repositories are private. The agent needs read access through the account running Git. Keep credentials in your Git credential manager. An agent without a skill registry can work from a local checkout by reading [SKILL.md](SKILL.md) and following the linked guides.
+**Real Estate Reels is public.** [EditX](https://github.com/kefamgaya/EditX) is a separate, private companion. The public skill includes fonts, camera moves, captions, motion graphics and audio mixing with your own recordings. An agent without a skill registry can use a local checkout by reading [SKILL.md](SKILL.md) and following the linked guides.
+
+## Public quick start
+
+For Codex on macOS or Linux, run these commands with Python 3.10+, Git and FFmpeg installed. No GitHub sign-in is required.
+
+```sh
+git clone https://github.com/kefamgaya/real-estate-reels.git
+cd real-estate-reels
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python install.py --only-reels
+python "${CODEX_HOME:-$HOME/.codex}/skills/real-estate-reels/check.py" --smoke
+```
+
+For Windows or a custom skills directory, use the corresponding commands below with `--only-reels` on the install command and `--smoke` alone on the check. Reload your agent after installation.
 
 ## Install both skills
 
-You need Git, Python 3.10 or later and FFmpeg with `ffprobe`, `libx264`, AAC and the `ass` subtitle filter. The Python dependencies are NumPy, OpenCV and Pillow. The fonts are included.
+This option requires read access to the private EditX repository or an existing local copy. Keep credentials in your Git credential manager. You need Git, Python 3.10 or later and FFmpeg with `ffprobe`, `libx264`, AAC and the `ass` subtitle filter. The Python dependencies are NumPy, OpenCV and Pillow. The fonts are included.
 
 ### Codex on macOS or Linux
 
@@ -115,7 +131,7 @@ The supplied EditX selections have unverified publication rights. For a private 
 
 | Symptom | What to check |
 | --- | --- |
-| Git says the repository is missing | Check read access to each private repository. Use `--only-reels` if EditX is unavailable. |
+| Git says the repository is missing | Check read access to the private EditX repository. Use `--only-reels` if EditX is unavailable. |
 | Python cannot import `cv2`, `PIL` or `numpy` | Use the virtual environment’s Python for both pip and the agent’s scripts. |
 | No `ass` filter or `libx264` encoder | Check `ffmpeg -filters` and `ffmpeg -encoders`. Install a build with libass and x264. |
 | EditX reports zero cuts | Check the path, run the inventory command and inspect `unavailable`. Files changed since review need a new audition. |
